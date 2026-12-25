@@ -1,4 +1,4 @@
-// Input display: WASD, crouch and jump.
+// Input display: WASD, crouch and jump. Held keys are solid, the rest are outlines.
 // Loaded by hudplayerclass.res, so it hides with the rest of the player status when dead or spectating.
 "Resource/UI/InputDisplay.res"
 {
@@ -6,11 +6,11 @@
 	{
 		"ControlName"	"CTFImagePanel"
 		"fieldName"	"input_move"
-		"xpos"	"c-140"
-		"ypos"	"c158"
+		"xpos"	"c-178"
+		"ypos"	"c147"
 		"zpos"	"10"
-		"wide"	"58"
-		"tall"	"38"
+		"wide"	"54"
+		"tall"	"35"
 		"visible"	"1"
 		"enabled"	"1"
 		"visible_minmode"	"1"
@@ -23,11 +23,11 @@
 	{
 		"ControlName"	"CTFImagePanel"
 		"fieldName"	"input_mods"
-		"xpos"	"c-140"
-		"ypos"	"c198"
+		"xpos"	"c-178"
+		"ypos"	"c182"
 		"zpos"	"10"
-		"wide"	"58"
-		"tall"	"14"
+		"wide"	"54"
+		"tall"	"13"
 		"visible"	"1"
 		"enabled"	"1"
 		"visible_minmode"	"1"

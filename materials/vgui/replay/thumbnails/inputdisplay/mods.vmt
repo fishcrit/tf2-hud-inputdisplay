@@ -52,7 +52,7 @@ Equals { "srcVar1" "$wheel" "resultVar" "$lastwheel" }
 LessOrEqual { "srcVar1" "$flip" "srcVar2" "$half" "lessEqualVar" "$wheeltime" "greaterVar" "$now" "resultVar" "$wheeltime" }
 Subtract { "srcVar1" "$now" "srcVar2" "$wheeltime" "resultVar" "$since" }
 Abs { "srcVar1" "$since" "resultVar" "$since" } // the clock restarts on a new map
-// Same image, but with JUMP lit
+// Same image, but with the spacebar lit
 Divide { "srcVar1" "$pick" "srcVar2" "$two" "resultVar" "$lit" }
 Int { "srcVar1" "$lit" "resultVar" "$lit" }
 Multiply { "srcVar1" "$lit" "srcVar2" "$two" "resultVar" "$lit" }
