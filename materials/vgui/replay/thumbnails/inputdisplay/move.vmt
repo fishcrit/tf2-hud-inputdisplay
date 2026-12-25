@@ -1,0 +1,35 @@
+"UnlitGeneric"
+{
+"$basetexture" "vgui/replay/thumbnails/inputdisplay/move"
+"$translucent" 1
+"$ignorez" 1
+
+$cheapwaterstartdistance 0.0
+$cheapwaterenddistance 0.0
+$signalmax -0.0005
+$signal 0.0
+$scale -100.0
+$sixteen 16.0
+$switches 0.0
+$upper 0.0
+$part 0.0
+$pick 0.0
+$frame 0
+
+Proxies
+{
+// HUD signal, sent by cfg/inputdisplay: r_cheapwaterstart -0.012 is class 2 and switch 1 (W)
+WaterLOD { "dummy" "0" }
+// Signals are always negative. Maps only set 0 or more, so ignore those and keep the last signal
+LessOrEqual { "srcVar1" "$cheapwaterstartdistance" "srcVar2" "$signalmax" "lessEqualVar" "$cheapwaterstartdistance" "greaterVar" "$signal" "resultVar" "$signal" }
+// -0.012 -> 1.2 -> 1: the class is always 1 to 9, so it ends up after the point and drops off
+Multiply { "srcVar1" "$signal" "srcVar2" "$scale" "resultVar" "$switches" }
+Int { "srcVar1" "$switches" "resultVar" "$switches" }
+// Split into W A S D (1 2 4 8) and jump, crouch, wheel (16 32 64)
+Divide { "srcVar1" "$switches" "srcVar2" "$sixteen" "resultVar" "$upper" }
+Int { "srcVar1" "$upper" "resultVar" "$upper" }
+Multiply { "srcVar1" "$upper" "srcVar2" "$sixteen" "resultVar" "$part" }
+Subtract { "srcVar1" "$switches" "srcVar2" "$part" "resultVar" "$pick" }
+Equals { "srcVar1" "$pick" "resultVar" "$frame" }
+}
+}

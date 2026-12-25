@@ -1,0 +1,63 @@
+"UnlitGeneric"
+{
+"$basetexture" "vgui/replay/thumbnails/inputdisplay/mods"
+"$translucent" 1
+"$ignorez" 1
+
+$cheapwaterstartdistance 0.0
+$cheapwaterenddistance 0.0
+$signalmax -0.0005
+$signal 0.0
+$scale -100.0
+$sixteen 16.0
+$switches 0.0
+$upper 0.0
+$part 0.0
+$pick 0.0
+$wheelhold 80.0 // how long one wheel click stays lit, in ms
+$four 4.0
+$two 2.0
+$one 1.0
+$half 0.5
+$wheel 0.0
+$lastwheel 0.0
+$flip 0.0
+$now 0.0
+$wheeltime -100000.0
+$since 0.0
+$lit 0.0
+$frame 0
+
+Proxies
+{
+// HUD signal, sent by cfg/inputdisplay: r_cheapwaterstart -0.012 is class 2 and switch 1 (W)
+WaterLOD { "dummy" "0" }
+// Signals are always negative. Maps only set 0 or more, so ignore those and keep the last signal
+LessOrEqual { "srcVar1" "$cheapwaterstartdistance" "srcVar2" "$signalmax" "lessEqualVar" "$cheapwaterstartdistance" "greaterVar" "$signal" "resultVar" "$signal" }
+// -0.012 -> 1.2 -> 1: the class is always 1 to 9, so it ends up after the point and drops off
+Multiply { "srcVar1" "$signal" "srcVar2" "$scale" "resultVar" "$switches" }
+Int { "srcVar1" "$switches" "resultVar" "$switches" }
+// Split into W A S D (1 2 4 8) and jump, crouch, wheel (16 32 64)
+Divide { "srcVar1" "$switches" "srcVar2" "$sixteen" "resultVar" "$upper" }
+Int { "srcVar1" "$upper" "resultVar" "$upper" }
+Divide { "srcVar1" "$upper" "srcVar2" "$four" "resultVar" "$wheel" }
+Int { "srcVar1" "$wheel" "resultVar" "$wheel" }
+Multiply { "srcVar1" "$wheel" "srcVar2" "$four" "resultVar" "$part" }
+Subtract { "srcVar1" "$upper" "srcVar2" "$part" "resultVar" "$pick" }
+// The wheel presses and releases at once, so each click flips a switch instead. Light up for $wheelhold after a flip
+LinearRamp { "rate" "1000" "initialValue" "0" "resultVar" "$now" }
+Subtract { "srcVar1" "$wheel" "srcVar2" "$lastwheel" "resultVar" "$flip" }
+Abs { "srcVar1" "$flip" "resultVar" "$flip" }
+Equals { "srcVar1" "$wheel" "resultVar" "$lastwheel" }
+LessOrEqual { "srcVar1" "$flip" "srcVar2" "$half" "lessEqualVar" "$wheeltime" "greaterVar" "$now" "resultVar" "$wheeltime" }
+Subtract { "srcVar1" "$now" "srcVar2" "$wheeltime" "resultVar" "$since" }
+Abs { "srcVar1" "$since" "resultVar" "$since" } // the clock restarts on a new map
+// Same image, but with JUMP lit
+Divide { "srcVar1" "$pick" "srcVar2" "$two" "resultVar" "$lit" }
+Int { "srcVar1" "$lit" "resultVar" "$lit" }
+Multiply { "srcVar1" "$lit" "srcVar2" "$two" "resultVar" "$lit" }
+Add { "srcVar1" "$lit" "srcVar2" "$one" "resultVar" "$lit" }
+LessOrEqual { "srcVar1" "$since" "srcVar2" "$wheelhold" "lessEqualVar" "$lit" "greaterVar" "$pick" "resultVar" "$pick" }
+Equals { "srcVar1" "$pick" "resultVar" "$frame" }
+}
+}
