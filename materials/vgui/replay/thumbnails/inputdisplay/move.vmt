@@ -6,9 +6,12 @@
 
 $cheapwaterstartdistance 0.0
 $cheapwaterenddistance 0.0
-$signalmax -0.0000005
+$signalmax 0.0005
+$fraction 0.0
+$fractionmax 1.0
+$nofraction 0.0
 $signal 0.0
-$scale -1000000.0
+$scale 1000.0
 $nudge 0.5
 $sixteen 16.0
 $switches 0.0
@@ -19,11 +22,15 @@ $frame 0
 
 Proxies
 {
-// HUD signal, sent by cfg/inputdisplay/keys.cfg: r_cheapwaterend, in millionths below zero, is the held keys plus 1. -0.000002 is W
+// HUD signal, sent by cfg/inputdisplay/keys.cfg: the decimals of r_cheapwaterend, in thousandths, are the held keys plus 1. 2000.002 is W
 WaterLOD { "dummy" "0" }
-// Signals are always negative. Maps only set 0 or more, so ignore those and keep the last signal
-LessOrEqual { "srcVar1" "$cheapwaterenddistance" "srcVar2" "$signalmax" "lessEqualVar" "$cheapwaterenddistance" "greaterVar" "$signal" "resultVar" "$signal" }
-// -0.000002 -> 2 -> 1.5 -> 1: the half keeps float rounding from ever reaching the next number
+// Only the part after the decimal point is the signal
+Frac { "srcVar1" "$cheapwaterenddistance" "resultVar" "$fraction" }
+// Frac goes wrong on huge numbers (jump_sitood uses 99,999,999,999), so count those as no fraction
+LessOrEqual { "srcVar1" "$fraction" "srcVar2" "$fractionmax" "lessEqualVar" "$fraction" "greaterVar" "$nofraction" "resultVar" "$fraction" }
+// Maps only use whole numbers, so ignore those and keep the last signal
+LessOrEqual { "srcVar1" "$fraction" "srcVar2" "$signalmax" "lessEqualVar" "$signal" "greaterVar" "$fraction" "resultVar" "$signal" }
+// 0.002 -> 2 -> 1.5 -> 1: the half keeps float rounding from ever reaching the next number
 Multiply { "srcVar1" "$signal" "srcVar2" "$scale" "resultVar" "$switches" }
 Subtract { "srcVar1" "$switches" "srcVar2" "$nudge" "resultVar" "$switches" }
 Int { "srcVar1" "$switches" "resultVar" "$switches" }
